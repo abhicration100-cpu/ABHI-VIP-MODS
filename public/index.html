@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RDX ABHI AI PREDICTION</title>
+<style>
+:root{color-scheme:dark;font-family:Arial,sans-serif}*{box-sizing:border-box}body{margin:0;background:#070d0b;color:#eef8f1;padding:18px;background-image:radial-gradient(circle at 10% 0%,#123b2a 0,transparent 35%),radial-gradient(circle at 100% 100%,#30220b 0,transparent 35%)}.wrap{max-width:650px;margin:auto}.head,.card{border:1px solid #28523b;background:#101a15;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 12px 35px #0006}.head h1{font-size:22px;margin:0 0 6px;color:#9cffb6}.muted{color:#9db3a4;font-size:13px}.row{display:flex;gap:10px;flex-wrap:wrap}.stat{flex:1;min-width:105px;background:#17271e;border-radius:12px;padding:14px}.stat b{display:block;font-size:23px;margin-top:7px}.btn{border:0;border-radius:11px;padding:13px 18px;font-weight:700;cursor:pointer;background:#20b45c;color:#04150a}.btn.off{background:#b74343;color:white}.btn.secondary{background:#293c30;color:white}input{width:100%;padding:13px;border-radius:10px;border:1px solid #45634e;background:#08110c;color:white;margin:8px 0 12px}.pill{display:inline-block;padding:6px 10px;border-radius:20px;background:#173e29;color:#9cffb6;font-size:12px}.danger{background:#4b2222;color:#ffaaaa}.line{height:1px;background:#294333;margin:15px 0}pre{white-space:pre-wrap;word-break:break-word;color:#d9ffe2;font-size:14px}.foot{font-size:12px;color:#8da394;line-height:1.5}
+</style>
+</head>
+<body><main class="wrap">
+<section class="head"><h1>⚡ RDX ABHI AI PREDICTION ⚡</h1><div class="muted">WinGo 1 Minute • API connected status dashboard</div></section>
+<section class="card"><label>Admin Key</label><input id="key" type="password" placeholder="Enter your ADMIN_KEY"><button class="btn secondary" onclick="saveKey()">Save Key</button> <span id="auth" class="muted"></span></section>
+<section class="card"><div class="row">
+<div class="stat"><span class="muted">AUTO</span><b id="auto">—</b></div>
+<div class="stat"><span class="muted">SUBSCRIBERS</span><b id="subs">—</b></div>
+<div class="stat"><span class="muted">POLL</span><b id="poll">—</b></div>
+</div><div class="line"></div><div class="row"><button class="btn" onclick="toggle(true)">▶ START AUTO</button><button class="btn off" onclick="toggle(false)">■ STOP AUTO</button><button class="btn secondary" onclick="refresh()">↻ REFRESH</button></div></section>
+<section class="card"><h3>Current Prediction</h3><pre id="pending">No data loaded</pre><h3>Last Result</h3><pre id="result">No result yet</pre></section>
+<section class="card"><h3>Result Statistics</h3><div class="row"><div class="stat">WIN<b id="win">0</b></div><div class="stat">LOSS<b id="loss">0</b></div><div class="stat">JACKPOT<b id="jackpot">0</b></div></div></section>
+<p class="foot">Prediction is a trend-based estimate only. Lottery outcomes are random; no win rate or confidence is guaranteed. Render free services may sleep during inactivity.</p>
+</main>
+<script>
+let adminKey=localStorage.getItem("rdxAdminKey")||"";document.getElementById("key").value=adminKey;
+function saveKey(){adminKey=document.getElementById("key").value;localStorage.setItem("rdxAdminKey",adminKey);refresh()}
+async function api(path,method="GET",body){const r=await fetch(path,{method,headers:{"Content-Type":"application/json","x-admin-key":adminKey},body:body?JSON.stringify(body):undefined});const j=await r.json();if(!r.ok)throw Error(j.error||"Request failed");return j}
+async function refresh(){try{const s=await api("/api/admin/status");document.getElementById("auth").textContent="Authenticated";document.getElementById("auto").textContent=s.enabled?"ON":"OFF";document.getElementById("subs").textContent=s.subscribers;document.getElementById("poll").textContent=(s.pollMs/1000)+"s";document.getElementById("pending").textContent=s.pending?JSON.stringify(s.pending,null,2):"No pending prediction";document.getElementById("result").textContent=s.lastResult?JSON.stringify(s.lastResult,null,2):"No result yet";document.getElementById("win").textContent=s.stats.win;document.getElementById("loss").textContent=s.stats.loss;document.getElementById("jackpot").textContent=s.stats.jackpot}catch(e){document.getElementById("auth").textContent=e.message}}
+async function toggle(enabled){try{await api("/api/admin/toggle","POST",{enabled});await refresh()}catch(e){alert(e.message)}}
+refresh();
+</script></body></html>
